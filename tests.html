@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NumConvert Automated Test Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 24px; background: #f8fafc; color: #0f172a; }
+    .pass { color: #059669; font-weight: 600; }
+    .fail { color: #e11d48; font-weight: 600; }
+    pre { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+  </style>
+</head>
+<body>
+  <h1>NumConvert Automated Verification</h1>
+  <div id="summary">Running...</div>
+  <pre id="results"></pre>
+
+  <script src="js/converter.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/pdf.js"></script>
+  <script>
+    (function () {
+      const NC = window.NumConvert;
+      const logs = [];
+      let passed = 0;
+      let failed = 0;
+
+      function assert(name, condition, detail) {
+        if (condition) {
+          passed++;
+          logs.push('[PASS] ' + name);
+        } else {
+          failed++;
+          logs.push('[FAIL] ' + name + (detail ? ' -> ' + detail : ''));
+        }
+      }
+
+      // 1. Required 6 test cases from spec
+      NC.data.REQUIRED_TESTS.forEach((t) => {
+        const res = NC.convert(t.input, t.fromBase, t.toBase);
+        assert(
+          `Spec: ${t.label} (${t.input} -> ${t.expected})`,
+          res.valid && res.result === t.expected,
+          res.valid ? `got ${res.result}` : res.error
+        );
+      });
+
+      // 2. All 12 conversion pairs across multiple values
+      const sampleValues = [0n, 1n, 7n, 8n, 10n, 15n, 16n, 25n, 42n, 255n, 1024n, 65535n, 1234567890123456789012345n];
+      NC.data.ALL_PAIRS.forEach((pair) => {
+        sampleValues.forEach((val) => {
+          const inp = val.toString(pair.from).toUpperCase();
+          const expected = val.toString(pair.to).toUpperCase();
+          const res = NC.convert(inp, pair.from, pair.to);
+          const ok = res.valid && res.result === expected && res.methods.length >= 1;
+          if (!ok) {
+            assert(`Pair ${pair.from}->${pair.to} val=${inp}`, false, res.valid ? `got ${res.result}, expected ${expected}` : res.error);
+          }
+        });
+        assert(`All ${sampleValues.length} values for ${pair.from}->${pair.to}`, true);
+      });
+
+      // 3. Verify step-by-step math consistency (division remainders match result, multiplication sum matches decimal)
+      const checkCases = [
+        ['25', 10, 2], ['25', 10, 8], ['255', 10, 16], ['0', 10, 2],
+        ['11001', 2, 10], ['A5', 16, 10], ['145', 8, 10],
+        ['17', 8, 2], ['110110', 2, 8], ['11111010', 2, 16], ['2F', 16, 2],
+        ['255', 8, 16], ['3C', 16, 8]
+      ];
+      checkCases.forEach(([input, from, to]) => {
+        const res = NC.convert(input, from, to);
+        assert(`Steps generated for ${input} (${from}->${to})`, res.valid && res.methods.length > 0 && res.methods[0].phases.length > 0);
+        res.methods.forEach((m) => {
+          m.phases.forEach((p) => {
+            if (p.type === 'division') {
+              const built = p.steps.slice().reverse().map((s) => s.digit).join('');
+              assert(`Division remainder read-up matches (${input} base ${from}->${to})`, built === res.resultMagnitude, `built=${built}, expected=${res.resultMagnitude}`);
+            }
+            if (p.type === 'multiplication') {
+              const sum = p.steps.reduce((acc, s) => acc + BigInt(s.product), 0n).toString(10);
+              assert(`Multiplication sum matches decimal (${input} base ${from}->${to})`, sum === p.total && p.total === BigInt(res.decimalValue).toString(10), `sum=${sum}`);
+            }
+            if (p.type === 'bin-to-group') {
+              assert(`Grouping result matches (${input} base ${from}->${to})`, p.result === BigInt(res.decimalValue).toString(p.targetBase).toUpperCase());
+            }
+            if (p.type === 'group-to-bin') {
+              assert(`Expansion result matches (${input} base ${from}->${to})`, p.result === BigInt(res.decimalValue).toString(2));
+            }
+          });
+        });
+      });
+
+      // 4. Negative numbers & edge cases
+      assert('Negative Dec->Bin (-42 -> -101010)', NC.convert('-42', 10, 2).result === '-101010');
+      assert('Negative Hex->Dec (-A5 -> -165)', NC.convert('-A5', 16, 10).result === '-165');
+      assert('Negative zero normalized (-0 -> 0)', NC.convert('-0', 10, 2).result === '0');
+      assert('Leading zeros handled (001010 -> 10)', NC.convert('001010', 2, 10).result === '10');
+      assert('Lowercase hex handled (ff -> 255)', NC.convert('ff', 16, 10).result === '255');
+      assert('Spaces ignored (1101 1010 -> DA)', NC.convert('1101 1010', 2, 16).result === 'DA');
+      assert('Prefix 0x handled (0xA5 -> 165)', NC.convert('0xA5', 16, 10).result === '165');
+      assert('Same base identity (25 10->10)', NC.convert('25', 10, 10).result === '25');
+      assert('Huge 128-bit BigInt precision', NC.convert('340282366920938463463374607431768211455', 10, 16).result === 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF');
+
+      // 5. Validation error tests
+      assert('Reject empty input', !NC.convert('', 10, 2).valid);
+      assert('Reject whitespace input', !NC.convert('   ', 2, 10).valid);
+      assert('Reject invalid binary 1021', !NC.convert('1021', 2, 10).valid && /invalid binary/i.test(NC.convert('1021', 2, 10).error));
+      assert('Reject invalid octal 89', !NC.convert('89', 8, 10).valid && /invalid octal/i.test(NC.convert('89', 8, 10).error));
+      assert('Reject invalid hex 1G5', !NC.convert('1G5', 16, 10).valid && /invalid hexadecimal/i.test(NC.convert('1G5', 16, 10).error));
+      assert('Reject invalid decimal 12A', !NC.convert('12A', 10, 2).valid);
+      assert('Reject fractional 12.5', !NC.convert('12.5', 10, 2).valid);
+
+      // 6. PDF byte generator check
+      const pdfBytes = NC.pdf.buildConversionPdf(NC.convert('25', 10, 2), 0);
+      const pdfHeader = String.fromCharCode(...pdfBytes.slice(0, 8));
+      assert('PDF starts with %PDF-1.4', pdfHeader === '%PDF-1.4', `header=${pdfHeader}`);
+      assert('PDF ends with %%EOF', String.fromCharCode(...pdfBytes.slice(-5)) === '%%EOF');
+
+      document.getElementById('summary').innerHTML =
+        `<span class="${failed === 0 ? 'pass' : 'fail'}">TOTAL: ${passed} passed, ${failed} failed</span>`;
+      document.getElementById('summary').setAttribute('data-passed', String(passed));
+      document.getElementById('summary').setAttribute('data-failed', String(failed));
+      document.getElementById('results').textContent = logs.join('\n');
+    })();
+  </script>
+</body>
+</html>

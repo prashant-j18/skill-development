@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NumConvert – Number System Converter with Step-by-Step Solutions</title>
+  <meta name="description" content="Convert between Binary (Base 2), Octal (Base 8), Decimal (Base 10), and Hexadecimal (Base 16) with complete dynamic step-by-step mathematical explanations, animations, quizzes, and PDF export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='40' font-family='monospace' font-weight='800' font-size='26' fill='white' text-anchor='middle'%3E01%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ================= Header ================= -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" data-nav="home" aria-label="NumConvert Home">
+        <span class="brand-mark">01</span>
+        <span class="brand-text">
+          <span class="brand-name-row">
+            <span class="brand-name">NumConvert</span>
+            <span class="status-pill"><span class="status-dot"></span>Online</span>
+          </span>
+          <span class="brand-sub">Number System Converter</span>
+        </span>
+      </button>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn active" data-nav="home">
+          <span data-icon="home"></span><span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="steps">
+          <span data-icon="listOrdered"></span><span>Step-by-Step</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="learn">
+          <span data-icon="bookOpen"></span><span>Learn</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="practice">
+          <span data-icon="trophy"></span><span>Practice</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="history">
+          <span data-icon="history"></span><span>History</span>
+          <span class="nav-badge" id="navHistoryCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="about">
+          <span data-icon="info"></span><span>About</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle Light / Dark Mode">
+          <span id="themeIcon"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= Main ================= -->
+  <main class="app-main">
+    <div class="container">
+
+      <!-- ============ PAGE 1: HOME (CONVERTER) ============ -->
+      <section id="page-home" class="page active" aria-labelledby="heroHeading">
+        <div class="hero">
+          <div class="hero-eyebrow">
+            <span data-icon="sparkles" data-icon-size="icon-sm"></span>
+            <span>Number System Converter • All 12 Conversions</span>
+          </div>
+          <h1 id="heroHeading">Convert <span class="gradient-text">Any Number</span></h1>
+          <p class="hero-sub">
+            <span class="base-pill base-bin">Binary (2)</span>
+            <span>•</span>
+            <span class="base-pill base-oct">Octal (8)</span>
+            <span>•</span>
+            <span class="base-pill base-dec">Decimal (10)</span>
+            <span>•</span>
+            <span class="base-pill base-hex">Hexadecimal (16)</span>
+          </p>
+        </div>
+
+        <div class="converter-shell">
+          <div class="card converter-card">
+            <form id="converterForm" novalidate>
+              <div class="input-header">
+                <label class="field-label" for="numberInput">Enter your number</label>
+                <span class="allowed-hint">
+                  Allowed digits: <code id="allowedDigitsHint">0–9</code>
+                </span>
+              </div>
+
+              <div class="number-input-wrap">
+                <input
+                  id="numberInput"
+                  class="number-input"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 25"
+                  value="25"
+                />
+                <button type="button" class="input-clear-x" id="clearXBtn" aria-label="Clear input" title="Clear input">
+                  <span data-icon="x" data-icon-size="icon-sm"></span>
+                </button>
+              </div>
+
+              <div id="inputError" class="error-banner" role="alert">
+                <span data-icon="alertCircle"></span>
+                <span id="inputErrorText"></span>
+              </div>
+
+              <div class="selector-row">
+                <div class="select-group">
+                  <label class="field-label" for="fromBaseSelect">From</label>
+                  <select id="fromBaseSelect" class="select-control">
+                    <option value="2">Binary (Base 2)</option>
+                    <option value="8">Octal (Base 8)</option>
+                    <option value="10" selected>Decimal (Base 10)</option>
+                    <option value="16">Hexadecimal (Base 16)</option>
+                  </select>
+                </div>
+
+                <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap source and target bases" title="Swap bases">
+                  <span data-icon="arrowLeftRight"></span>
+                </button>
+
+                <div class="select-group">
+                  <label class="field-label" for="toBaseSelect">To</label>
+                  <select id="toBaseSelect" class="select-control">
+                    <option value="2" selected>Binary (Base 2)</option>
+                    <option value="8">Octal (Base 8)</option>
+                    <option value="10">Decimal (Base 10)</option>
+                    <option value="16">Hexadecimal (Base 16)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="converter-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="convertBtn">
+                  <span>Convert Number</span>
+                  <span data-icon="arrowRight"></span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" id="clearBtn">
+                  <span data-icon="rotateCcw" data-icon-size="icon-sm"></span>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="quick-examples" id="quickExamples">
+              <span class="quick-label">Try:</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Result + All-System Comparison -->
+          <div id="homeResultArea"></div>
+
+          <!-- Dynamic Inline Calculation Steps -->
+          <div id="homeStepsArea"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 2: STEP-BY-STEP ============ -->
+      <section id="page-steps" class="page" aria-labelledby="stepsHeading">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="stepsHeading">Step-by-Step Calculation Explorer</h2>
+            <p class="section-desc">Explore complete dynamic mathematical derivations for all 12 number system conversion combinations.</p>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="stepsToHomeBtn">
+              <span data-icon="arrowLeft" data-icon-size="icon-sm"></span><span>Back to Converter</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card card-tight no-print">
+          <div class="field-label" style="margin-bottom:10px;">Select any of the 12 conversions to inspect</div>
+          <div class="pair-chips" id="allPairsGrid"></div>
+        </div>
+
+        <div id="dedicatedStepsArea"></div>
+      </section>
+
+      <!-- ============ PAGE 3: LEARN ============ -->
+      <section id="page-learn" class="page" aria-labelledby="learnHeading">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="learnHeading">Learn the Four Number Systems</h2>
+            <p class="section-desc">Understand bases, place values, real-world computing uses, and conversion methods.</p>
+          </div>
+        </div>
+
+        <div class="learn-grid" id="learnCardsGrid"></div>
+
+        <div class="card" style="margin-top:22px;">
+          <div class="section-header" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.15rem;">Quick Reference Table (0 – 15)</h3>
+              <p class="section-desc" style="font-size:0.86rem;">Click any row to load that number directly into the converter.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="math-table ref-table">
+              <thead>
+                <tr>
+                  <th>Decimal (Base 10)</th>
+                  <th>Binary (4-bit Nibble)</th>
+                  <th>Octal (Base 8)</th>
+                  <th>Hexadecimal (Base 16)</th>
+                </tr>
+              </thead>
+              <tbody id="refTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="method-guide-grid">
+          <div class="card card-tight">
+            <span class="base-pill base-dec" style="margin-bottom:8px;">Method 1</span>
+            <h3 style="margin:4px 0 8px;font-size:1.02rem;">Repeated Division</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-2);">
+              Used when converting <strong>Decimal → Base B</strong>. Repeatedly divide the integer by <strong>B</strong>, save each remainder, and stop when the quotient hits 0. Reading remainders from <strong>bottom to top</strong> yields the converted digits.
+            </p>
+          </div>
+          <div class="card card-tight">
+            <span class="base-pill base-hex" style="margin-bottom:8px;">Method 2</span>
+            <h3 style="margin:4px 0 8px;font-size:1.02rem;">Positional Multiplication</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-2);">
+              Used when converting <strong>Base B → Decimal</strong>. Assign powers starting at 0 from the rightmost digit (B⁰, B¹, B², ...), multiply each digit by its weight, and sum all products together.
+            </p>
+          </div>
+          <div class="card card-tight">
+            <span class="base-pill base-bin" style="margin-bottom:8px;">Method 3</span>
+            <h3 style="margin:4px 0 8px;font-size:1.02rem;">Direct Bit Grouping</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-2);">
+              Because <strong>8 = 2³</strong> and <strong>16 = 2⁴</strong>, convert Binary ↔ Octal in groups of <strong>3 bits</strong> and Binary ↔ Hex in groups of <strong>4 bits</strong>. For Octal ↔ Hex, bridge cleanly through Binary!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 4: PRACTICE QUIZ ============ -->
+      <section id="page-practice" class="page" aria-labelledby="practiceHeading">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="practiceHeading">Practice Quiz &amp; Score Tracker</h2>
+            <p class="section-desc">Test your skills with randomly generated conversion problems and instant step-by-step solutions.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetQuizStatsBtn">
+            <span data-icon="rotateCcw" data-icon-size="icon-sm"></span><span>Reset Stats</span>
+          </button>
+        </div>
+
+        <div class="stats-grid" id="quizStatsGrid"></div>
+
+        <div class="card">
+          <div class="quiz-controls-row">
+            <div class="select-group">
+              <label class="field-label" for="quizPairSelect">Conversion Type</label>
+              <select id="quizPairSelect" class="select-control">
+                <option value="all" selected>All 12 Combinations (Mixed)</option>
+                <option value="10-2">Decimal → Binary</option>
+                <option value="2-10">Binary → Decimal</option>
+                <option value="10-8">Decimal → Octal</option>
+                <option value="8-10">Octal → Decimal</option>
+                <option value="10-16">Decimal → Hexadecimal</option>
+                <option value="16-10">Hexadecimal → Decimal</option>
+                <option value="2-8">Binary → Octal</option>
+                <option value="8-2">Octal → Binary</option>
+                <option value="2-16">Binary → Hexadecimal</option>
+                <option value="16-2">Hexadecimal → Binary</option>
+                <option value="8-16">Octal → Hexadecimal</option>
+                <option value="16-8">Hexadecimal → Octal</option>
+              </select>
+            </div>
+            <div class="select-group">
+              <label class="field-label" for="quizDifficultySelect">Difficulty</label>
+              <select id="quizDifficultySelect" class="select-control">
+                <option value="easy">Easy (2 – 15)</option>
+                <option value="medium" selected>Medium (12 – 63)</option>
+                <option value="hard">Hard (50 – 255)</option>
+                <option value="boss">Challenge (200 – 1024)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary" id="newQuestionBtn">
+              <span data-icon="refresh" data-icon-size="icon-sm"></span><span>New Question</span>
+            </button>
+          </div>
+
+          <div id="quizArena"></div>
+        </div>
+
+        <div class="card" id="quizRecentCard" style="margin-top:20px;display:none;">
+          <h3 style="margin:0 0 12px;font-size:1.05rem;">Recent Quiz Attempts</h3>
+          <div id="quizRecentList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 5: HISTORY ============ -->
+      <section id="page-history" class="page" aria-labelledby="historyHeading">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="historyHeading">Conversion History</h2>
+            <p class="section-desc">Saved locally in your browser using LocalStorage. Click any entry to reload its full step-by-step derivation.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportHistoryCsvBtn">
+              <span data-icon="fileSpreadsheet" data-icon-size="icon-sm"></span><span>Export CSV</span>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn">
+              <span data-icon="trash" data-icon-size="icon-sm"></span><span>Clear All</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="history-toolbar">
+            <div class="search-wrap">
+              <span data-icon="search" data-icon-size="icon-sm"></span>
+              <input type="text" id="historySearch" class="search-input" placeholder="Search by input or result..." />
+            </div>
+            <select id="historyFilterFrom" class="select-control" style="padding:9px 12px;font-size:0.86rem;">
+              <option value="all">From: Any Base</option>
+              <option value="2">From: Binary (2)</option>
+              <option value="8">From: Octal (8)</option>
+              <option value="10">From: Decimal (10)</option>
+              <option value="16">From: Hex (16)</option>
+            </select>
+            <select id="historyFilterTo" class="select-control" style="padding:9px 12px;font-size:0.86rem;">
+              <option value="all">To: Any Base</option>
+              <option value="2">To: Binary (2)</option>
+              <option value="8">To: Octal (8)</option>
+              <option value="10">To: Decimal (10)</option>
+              <option value="16">To: Hex (16)</option>
+            </select>
+          </div>
+
+          <div id="historyListContainer"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 6: ABOUT ============ -->
+      <section id="page-about" class="page" aria-labelledby="aboutHeading">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="aboutHeading">About NumConvert</h2>
+            <p class="section-desc">An educational number system calculator and learning platform built for engineering &amp; CS students.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:1.18rem;">Project Goal</h3>
+          <p style="margin:0;color:var(--text-2);">
+            <strong>NumConvert</strong> goes beyond showing just a final answer. Every conversion dynamically computes and displays the full mathematical process—repeated division tables, bottom-to-top remainder reads, positional multiplication expansions, and direct 3-bit / 4-bit grouping—powered by arbitrary-precision JavaScript <code>BigInt</code> arithmetic so even 64-bit and 128-bit integers convert with zero precision loss.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="layers"></span></div>
+              <h3>All 12 Conversions</h3>
+              <p>Complete matrix between Binary, Octal, Decimal, and Hexadecimal with dual methods for non-decimal pairs.</p>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="zap"></span></div>
+              <h3>Visual Step Animation</h3>
+              <p>Play, pause, step forward/backward, and control speed to watch divisions and groupings unfold live.</p>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="lightbulb"></span></div>
+              <h3>Interactive Learning Mode</h3>
+              <p>Toggle plain-English "Why this works" explanations right alongside every calculation step.</p>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="download"></span></div>
+              <h3>Offline PDF Export</h3>
+              <p>Generate and download clean formatted PDF solution worksheets directly in the browser with zero CDN.</p>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="volume2"></span></div>
+              <h3>Voice Explanations</h3>
+              <p>Built-in Web Speech API narration reads the conversion walkthrough aloud for accessible studying.</p>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><span data-icon="shieldCheck"></span></div>
+              <h3>100% Client-Side Privacy</h3>
+              <p>All calculations, history, and quiz stats run locally in your browser using LocalStorage—no backend required.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="section-header" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.12rem;">Verification Test Matrix</h3>
+              <p class="section-desc" style="font-size:0.86rem;">Standard test cases verified live against the conversion engine. Click "Load" to inspect any case.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="math-table">
+              <thead>
+                <tr>
+                  <th>Conversion</th>
+                  <th>Input</th>
+                  <th>Expected</th>
+                  <th>Computed</th>
+                  <th>Status</th>
+                  <th class="no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="aboutTestMatrix"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <div><strong>NumConvert</strong> • Number System Converter with Step-by-Step Solutions</div>
+      <div>Powered by JavaScript <code>BigInt</code> • Works Offline &amp; Online</div>
+    </div>
+  </footer>
+
+  <!-- ================= Mobile Bottom Nav ================= -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <div class="mobile-nav-grid">
+      <button type="button" class="mobile-nav-btn active" data-nav="home">
+        <span data-icon="home" data-icon-size="icon-sm"></span><span>Home</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-nav="steps">
+        <span data-icon="listOrdered" data-icon-size="icon-sm"></span><span>Steps</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-nav="learn">
+        <span data-icon="bookOpen" data-icon-size="icon-sm"></span><span>Learn</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-nav="practice">
+        <span data-icon="trophy" data-icon-size="icon-sm"></span><span>Quiz</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-nav="history">
+        <span data-icon="history" data-icon-size="icon-sm"></span><span>History</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-nav="about">
+        <span data-icon="info" data-icon-size="icon-sm"></span><span>About</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= Toast Container ================= -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Ordered Classic Scripts (work cleanly on file://, Vercel, Netlify, GitHub Pages) -->
+  <script src="js/icons.js"></script>
+  <script src="js/converter.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
